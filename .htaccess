@@ -1,0 +1,102 @@
+# ============================================================
+# Kapé Bella System — Apache .htaccess Security Config
+# ============================================================
+
+# ── 1. DISABLE DIRECTORY LISTING ──────────────────────────
+# Prevents anyone browsing your folder contents if no index exists
+Options -Indexes
+
+# ── 2. HIDE SENSITIVE FILES FROM PUBLIC ACCESS ────────────
+# Block direct access to database config, SQL dumps, bat files
+<FilesMatch "\.(sql|bat|env|log|md|json|txt)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Block register.php from being accessed without being logged-in owner
+# (Additional PHP-level check is in register.php itself)
+# Uncomment below to fully block it via Apache instead:
+# <Files "register.php">
+#     Order Allow,Deny
+#     Deny from all
+# </Files>
+
+# ── 3. PREVENT ACCESS TO SENSITIVE FOLDERS ────────────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep dependencies and database files outside the web interface.
+    RewriteRule ^(vendor|database|tools)/ - [F,L]
+
+    # Allow access_denied pages (needed for role-based redirect)
+    # Block everything else in errors/ folder
+    RewriteRule ^errors/access_denied\.php$  - [L]
+    RewriteRule ^errors/access_denied2\.php$ - [L]
+    RewriteRule ^errors/access_denied3\.php$ - [L]
+    RewriteRule ^errors/                     - [F,L]
+</IfModule>
+
+# ── 4. SECURITY HEADERS ───────────────────────────────────
+<IfModule mod_headers.c>
+    # Prevent clickjacking (embedding your pages in iframes)
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent MIME-type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Force HTTPS (enable only if you have SSL configured)
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+    # Basic XSS protection for older browsers
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Referrer policy — don't leak URLs to external sites
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Content Security Policy — restrict what can load on your pages
+    # Allows: your own files, Google Fonts, CDN scripts (phosphor, chart.js, unpkg)
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self';"
+
+    # Remove Apache version info from headers
+    Header unset Server
+    Header always unset X-Powered-By
+</IfModule>
+
+# ── 5. HIDE SERVER VERSION (also set in httpd.conf ideally) ─
+ServerSignature Off
+
+# ── 6. DISABLE HTTP METHODS WE DON'T NEED ─────────────────
+<LimitExcept GET POST>
+    Order Allow,Deny
+    Deny from all
+</LimitExcept>
+
+# ── 7. SESSION COOKIE SECURITY ────────────────────────────
+# These reinforce what PHP sets in code
+<IfModule mod_headers.c>
+    Header always edit Set-Cookie ^(.*)$ "$1; HttpOnly; SameSite=Strict"
+</IfModule>
+
+# ── 8. PREVENT DIRECT ACCESS TO DB CONFIG ─────────────────
+<Files "db.php">
+    Order Allow,Deny
+    Deny from all
+    # Allows PHP includes but blocks direct browser access
+    # Note: PHP includes still work — only direct HTTP requests are blocked
+</Files>
+
+# ── 9. DEFAULT CHARACTER SET ──────────────────────────────
+AddDefaultCharset UTF-8
+
+# ── 10. PREVENT HOTLINKING OF IMAGES ─────────────────────
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_REFERER} !^$
+    RewriteCond %{HTTP_REFERER} !^http(s)?://(www\.)?localhost [NC]
+    RewriteRule \.(jpg|jpeg|png|gif)$ - [F,L]
+</IfModule>
+
+# ── 11. BLOCK REGISTER.PHP — no public account creation allowed ──
+<Files "register.php">
+    Order Allow,Deny
+    Deny from all
+</Files>

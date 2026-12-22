@@ -1,0 +1,10 @@
+{
+  "name": "bongalosjeru/kape-bella",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "ext-mysqli": "*",
+    "ext-curl": "*",
+    "tecnickcom/tcpdf": "^6.9.3"
+  }
+}

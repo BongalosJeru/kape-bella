@@ -1,0 +1,12 @@
+/vendor/
+.env
+.env.*
+*.log
+*.bak
+*.zip
+*.sql
+!/database/kape_bela_db.sql
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

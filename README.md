@@ -1,6 +1,6 @@
 # Kapé Bella | Sales and inventory
 
-I built Kapé Bella to help a coffee shop track sales and inventory. Customers place orders at a kiosk, and staff use a separate dashboard to check stock, review sales trends and print PDF receipts.
+Kapé Bella is a sales and inventory management system designed for a coffee shop. Customers place orders at a kiosk, and staff use a separate dashboard to check stock, review sales trends and print PDF receipts.
 
 **Tools** · PHP · MySQL · JavaScript · Chart.js · TCPDF · Apache/XAMPP
 

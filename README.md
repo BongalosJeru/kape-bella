@@ -1,6 +1,6 @@
 # Kapé Bella | Sales and inventory
 
-Customers place orders at a kiosk. Staff use a separate dashboard to monitor inventory, review sales trends and print PDF receipts.
+I built Kapé Bella to help a coffee shop track sales and inventory. Customers place orders at a kiosk, and staff use a separate dashboard to check stock, review sales trends and print PDF receipts.
 
 **Tools** · PHP · MySQL · JavaScript · Chart.js · TCPDF · Apache/XAMPP
 
